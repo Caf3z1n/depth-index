@@ -125,14 +125,25 @@ The model underestimated quoted cost at the median. Observed cost compares quote
 4. **2:05–2:35 — Explain an unavailable result.** Open an unrated mint or inspect the holder chart. Show the observed time window and the corresponding source.
 5. **2:35–3:00 — Share the research.** Copy a mint chart’s iframe, open its share card, then download the first weekly edition as Markdown.
 
-## Screenshots to capture
+## Demo video and screenshots
 
-- Front page with the $100k stress-test matrix.
-- Ranked league table with a category filter.
-- Token file showing the depth curve, source popover and quote check.
-- Weekly report and a standalone embedded chart.
+`docs/demo.mp4` (2:22, 1920×1080, English captions burned in, real data from the committed 11 December 2026 snapshot) is recorded by `scripts/demo-video.mjs` against a running server and is not committed (see `.gitignore`). Re-record with `node scripts/demo-video.mjs http://localhost:3000` (needs `playwright-core` and a Chromium) and convert the resulting `docs/demo/raw.webm` with the ffmpeg line at the top of the script.
 
-Built during the Long Tail hackathon; first commit dated 2026-12-11
+![Front page walkthrough](docs/front-page.gif)
+![League table and token file](docs/league-and-token.gif)
+![Provenance and mint verification](docs/provenance-and-mint.gif)
+
+| | |
+| --- | --- |
+| ![Front page](docs/screenshots/1-front-page.png) | ![Findings](docs/screenshots/2-findings.png) |
+| ![League table, Meme filter](docs/screenshots/3-league-table.png) | ![Token file](docs/screenshots/4-token-file.png) |
+| ![Source details popover](docs/screenshots/5-provenance.png) | ![Mint verification over Solana RPC](docs/screenshots/6-verify-mint.png) |
+| ![Weekly report](docs/screenshots/7-weekly-report.png) | ![Methodology](docs/screenshots/9-methodology.png) |
+| ![Embeddable chart](docs/screenshots/8-embed.png) | ![Share card](docs/screenshots/10-share-card.png) |
+
+## Built during the hackathon
+
+All code in this repository was written during the Long Tail hackathon. The first commit is dated 2026-12-11; the data snapshot was collected the same day. Shared depth math in `lib/shared/` was adapted from the author's own Haircut submission, built earlier in the same hackathon.
 
 ## License
 
