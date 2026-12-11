@@ -1,5 +1,7 @@
 # Depth Index
 
+**Live:** https://depth-index.vercel.app · **Demo video (2:21):** https://youtu.be/IQE2MB1XaM0
+
 **How real is each Solana token’s market cap?** Depth measures on-chain DEX pools on Solana only. Centralized-exchange and other-chain liquidity is excluded.
 
 An editorial liquidity review for Solana investors sizing an exit, analysts comparing tokens, and journalists checking a valuation. The front page turns one frozen edition into six reproducible findings. Each mint links back to its measurements.
