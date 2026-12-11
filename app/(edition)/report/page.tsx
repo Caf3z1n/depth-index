@@ -9,6 +9,7 @@ export default function Report() {
       <div className="page-title">
         <span className="eyebrow">{r.subtitle}</span>
         <h1>{r.title}</h1>
+        <p>{r.scope}</p>
         <a
           className="button"
           download="depth-index-report.md"

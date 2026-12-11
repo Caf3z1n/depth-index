@@ -1,3 +1,4 @@
+import { depthScope } from "@/lib/depth-context";
 import { notFound } from "next/navigation";
 import { byMint, mints } from "@/lib/data";
 import { pct } from "@/lib/format";
@@ -24,9 +25,9 @@ export default async function Embed({
       </a>
       <div className="embed-head">
         <h1>{t.name}</h1>
-        <Pill grade={t.grade} />
+        <div><Pill grade={t.grade} cexShare={t.cexShare} scoped /></div>
       </div>
-      <p>{pct(t.share)} of market cap sellable within 10% modeled impact.</p>
+      <p>{pct(t.share)} of market cap sellable within 10% modeled impact. {depthScope}</p>
       <Series
         points={t.curve}
         x="Sale size (USD)"

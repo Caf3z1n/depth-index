@@ -19,7 +19,7 @@ import {
 } from "./shared/model";
 import type { Chain, Grade, Point, Token } from "./schema";
 
-export const grades: Grade[] = ["Deep", "Solid", "Thin", "Paper"];
+export const grades: Grade[] = ["Deep", "Solid", "Thin", "Minimal"];
 export function grade(share: number | null): Grade | null {
   if (share === null) return null;
   return share >= 0.01
@@ -28,7 +28,7 @@ export function grade(share: number | null): Grade | null {
       ? "Solid"
       : share >= 0.0001
         ? "Thin"
-        : "Paper";
+        : "Minimal";
 }
 export function ratio(a: number | null, b: number | null) {
   return a !== null && b !== null && b > 0 ? a / b : null;

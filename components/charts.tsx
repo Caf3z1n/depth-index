@@ -1,3 +1,4 @@
+import { depthScope } from "@/lib/depth-context";
 import Link from "next/link";
 import type { Point, Token } from "@/lib/schema";
 import type { Finding } from "@/lib/findings";
@@ -24,7 +25,7 @@ export function Matrix({ tokens }: { tokens: Token[] }) {
         <span className="matrix-unit">USD</span>
       </div>
       <div className="matrix-number">{usd(100000)}</div>
-      <figcaption>One sale into each token’s Solana pools</figcaption>
+      <figcaption>One sale into each token’s listed pools. {depthScope}</figcaption>
       <svg
         viewBox={"0 0 300 " + Math.max(15, height)}
         role="img"
@@ -98,7 +99,7 @@ export function Bars({ chart }: { chart: Finding["chart"] }) {
               height="12"
               rx="3"
               fill={
-                r.label === "Paper"
+                r.label === "Minimal"
                   ? "#b6863f"
                   : i === 0
                     ? "#146854"

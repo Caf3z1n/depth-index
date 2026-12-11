@@ -1,6 +1,7 @@
 import type { Snapshot, Token } from "./schema";
 import { median } from "./shared/model";
-import { pct, usd } from "./format";
+import { venuePercent } from "./depth-context";
+import { pct } from "./format";
 export interface Bar {
   label: string;
   value: number;
@@ -58,7 +59,7 @@ export function findings(s: Pick<Snapshot, "tokens">): Finding[] {
       explanation:
         failed.length === 0
           ? "Every measured token stayed within the modeled impact limit for this order size. Larger orders can face a different outcome."
-          : "For these tokens, the average modeled sale price falls more than a tenth below spot. A quoted market cap can hide the cost of finding a buyer.",
+          : "For these tokens, the average modeled sale price falls more than a tenth below spot. The estimate uses the reserves listed for each Solana DEX pool.",
       method:
         "Largest " +
         top.length +
@@ -76,7 +77,7 @@ export function findings(s: Pick<Snapshot, "tokens">): Finding[] {
   const measured = s.tokens.filter((t) => t.share !== null);
   const typical = median(measured.map((t) => t.share!));
   if (typical !== null) {
-    const rows = ["Deep", "Solid", "Thin", "Paper"].map((label) => ({
+    const rows = ["Deep", "Solid", "Thin", "Minimal"].map((label) => ({
       label,
       value: measured.filter((t) => t.grade === label).length,
     }));
@@ -153,29 +154,40 @@ export function findings(s: Pick<Snapshot, "tokens">): Finding[] {
         ],
       },
     });
-  const paper = measured
-    .filter((t) => t.grade === "Paper")
+  const minimal = measured
+    .filter((t) => t.grade === "Minimal")
     .sort((a, b) => b.cap - a.cap);
-  if (paper.length)
+  const largest = minimal[0];
+  if (largest) {
+    const context =
+      largest.cexShare != null
+        ? " " +
+          venuePercent(largest.cexShare) +
+          " of its reported ticker volume trades on centralized exchanges."
+        : largest.volumeShare !== null
+          ? " Solana DEXes account for " +
+            pct(largest.volumeShare) +
+            " of its reported volume."
+          : "";
     out.push({
-      id: "paper",
-      section: "The paper trail",
+      id: "minimal",
+      section: "Trading depth by venue",
       headline:
-        paper[0].name +
-        " has the largest Paper-grade cap at " +
-        usd(paper[0].cap) +
-        ".",
+        largest.name +
+        " has the largest market cap among tokens whose Solana DEX depth grades Minimal." +
+        context,
       explanation:
-        "For each token shown, a sale worth less than one hundredth of one percent of its circulating market cap reaches 10% modeled impact.",
+        "For each token shown, a sale worth less than 0.01% of its global circulating cap reaches 10% modeled impact in the listed Solana pools.",
       method:
-        "Up to five largest global caps with sellable share below 0.01%. Open a mint to inspect the pools.",
+        "The chart shows up to five tokens, ordered by global circulating cap.",
       chart: {
         unit: "USD cap",
-        rows: paper
+        rows: minimal
           .slice(0, 5)
           .map((t) => ({ label: t.name, value: t.cap, mint: t.mint })),
       },
     });
+  }
   const bounds = [0, 1e7, 1e8, 1e9, Infinity];
   const labels = ["Under $10M", "$10M–<$100M", "$100M–<$1B", "$1B and above"];
   const buckets = labels.flatMap((label, i) => {

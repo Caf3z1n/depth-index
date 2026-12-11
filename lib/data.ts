@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import type { Prior, Source, Snapshot } from "./schema";
+import { parseEdition } from "./read-edition";
 const folder = path.join(process.cwd(), "data");
 export const snapshot = cache((): Snapshot =>
-  JSON.parse(fs.readFileSync(path.join(folder, "snapshot.json"), "utf8")),
+  parseEdition(fs.readFileSync(path.join(folder, "snapshot.json"), "utf8")),
 );
 // The legacy cross-chain edition is retained on disk but uses a different universe.
 const editions = cache(() =>
@@ -18,7 +19,7 @@ const editions = cache(() =>
     )
     .sort()
     .map((name): Snapshot =>
-      JSON.parse(fs.readFileSync(path.join(folder, "history", name), "utf8")),
+      parseEdition(fs.readFileSync(path.join(folder, "history", name), "utf8")),
     )
     .filter((edition) => edition.version === snapshot().version),
 );

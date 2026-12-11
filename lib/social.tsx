@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import type { Snapshot, Token } from "./schema";
 import { cgText, gtText, date, pct, usd } from "./format";
+import { depthScope, venueContext } from "./depth-context";
 import { findings } from "./findings";
 export function card(s: Snapshot, t?: Token) {
   const title = t ? t.name : "How real is Solana’s market cap?";
@@ -44,6 +45,10 @@ export function card(s: Snapshot, t?: Token) {
         <div style={{ fontSize: title.length > 38 ? 55 : 78, lineHeight: 1.1 }}>
           {title}
         </div>
+        <div style={{ fontSize: 24, marginTop: 10 }}>{depthScope}</div>
+        {t && <div style={{ fontSize: 26, marginTop: 14 }}>
+          {["Solana DEX depth: " + (t.grade ?? "Unrated"), venueContext(t.cexShare)].filter(Boolean).join(" · ")}
+        </div>}
         <div style={{ fontSize: 34, color: "#146654", marginTop: 24 }}>
           {detail}
         </div>

@@ -6,7 +6,7 @@ export interface Source {
   fetchedAt: string;
   error?: string;
 }
-export type Grade = "Deep" | "Solid" | "Thin" | "Paper";
+export type Grade = "Deep" | "Solid" | "Thin" | "Minimal";
 export type Point = [number, number];
 export interface Chain {
   supply: string;
@@ -62,6 +62,8 @@ export interface Token {
   share2: number | null;
   share: number | null;
   grade: Grade | null;
+  cexShare?: number | null;
+  tickerCount?: number | null;
   impact100: number | null;
   over10: boolean | null;
   chainVolume: number | null;
@@ -108,6 +110,7 @@ export interface Snapshot {
   at: string;
   config: { size: number; extra: number; validation: number };
   calls: Record<string, number>;
+  tickerEnrichmentCalls?: number;
   tokens: Token[];
   excluded: {
     id: string;

@@ -1,3 +1,4 @@
+import { venueContext } from "@/lib/depth-context";
 import { useId } from "react";
 import Link from "next/link";
 import type { Grade, Source } from "@/lib/schema";
@@ -34,11 +35,24 @@ export function Credit() {
     </small>
   );
 }
-export function Pill({ grade }: { grade: Grade | null }) {
+export function Pill({
+  grade,
+  cexShare,
+  scoped,
+}: {
+  grade: Grade | null;
+  cexShare?: number | null;
+  scoped?: boolean;
+}) {
+  const context = venueContext(cexShare);
   return (
-    <span className={"pill " + (grade ?? "missing").toLowerCase()}>
-      {grade ?? "Unrated"}
-    </span>
+    <>
+      <span className={"pill " + (grade ?? "missing").toLowerCase()}>
+        {scoped && "Solana DEX depth: "}
+        {grade ?? "Unrated"}
+      </span>
+      {context && <small className="venue-note">{context}</small>}
+    </>
   );
 }
 export function SourceNote({ sources }: { sources: Source[] }) {

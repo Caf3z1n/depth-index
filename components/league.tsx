@@ -11,12 +11,35 @@ export type Row = Pick<
   | "sell10"
   | "share"
   | "impact100"
+  | "cexShare"
   | "grade"
   | "tags"
 >;
 export function row(t: Token): Row {
-  const { mint, name, symbol, cap, sell10, share, impact100, grade, tags } = t;
-  return { mint, name, symbol, cap, sell10, share, impact100, grade, tags };
+  const {
+    mint,
+    name,
+    symbol,
+    cap,
+    sell10,
+    share,
+    impact100,
+    grade,
+    cexShare,
+    tags,
+  } = t;
+  return {
+    mint,
+    name,
+    symbol,
+    cap,
+    sell10,
+    share,
+    impact100,
+    grade,
+    cexShare,
+    tags,
+  };
 }
 export const columns = [
   ["name", "Token"],
@@ -24,7 +47,7 @@ export const columns = [
   ["sell10", "Sellable at 10%"],
   ["share", "Share of cap"],
   ["impact100", "$100k impact"],
-  ["grade", "Grade"],
+  ["grade", "Solana DEX depth"],
 ] as const;
 export type SortKey = (typeof columns)[number][0];
 export function League({
@@ -74,7 +97,10 @@ export function League({
               <td className="accent">{pct(t.share)}</td>
               <td>{pct(t.impact100)}</td>
               <td>
-                <Pill grade={t.grade} />
+                <Pill
+                  grade={t.grade}
+                  cexShare={(t.cexShare ?? 0) >= 0.5 ? t.cexShare : null}
+                />
               </td>
             </tr>
           ))}

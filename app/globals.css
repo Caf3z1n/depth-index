@@ -563,7 +563,13 @@ thead th {
   color: #72541b;
   background: #f6ebd4;
 }
-.pill.paper {
+.venue-note {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  margin: 4px 0;
+}
+.pill.minimal {
   color: #774c28;
   background: #f1dfcc;
 }

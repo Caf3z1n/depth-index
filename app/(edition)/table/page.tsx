@@ -1,3 +1,4 @@
+import { depthScope } from "@/lib/depth-context";
 import { snapshot } from "@/lib/data";
 import { ranked } from "@/lib/findings";
 import { stamp } from "@/lib/format";
@@ -14,8 +15,7 @@ export default function Table() {
         <h1>League table</h1>
         <p>
           Ranked by the share of circulating market cap sellable on Solana
-          within 10% modeled impact. Open a mint to inspect its pools and
-          sources.
+          within 10% modeled impact. {depthScope}
         </p>
       </div>
       <Explorer rows={ranked(s.tokens).map(row)} />

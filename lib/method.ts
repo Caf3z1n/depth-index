@@ -11,6 +11,8 @@ export const endpoints = [
     "/coins/markets",
     "Rank global circulating caps, FDV, supply and aggregate 24h volume.",
   ],
+  ["/coins/{id}/tickers", "Reported USD ticker volume and exchange identifiers, paginated for Thin and Minimal grades."],
+  ["/exchanges/{id}", "Verify whether each ticker venue is centralized."],
   ["/coins/{id}", "Verify the native asset platform, check categories and record exclusions."],
   [
     "/coins/{id}/market_chart",
@@ -57,5 +59,5 @@ export const thresholds = [
   ["Deep", "1% or more"],
   ["Solid", "0.1% to under 1%"],
   ["Thin", "0.01% to under 0.1%"],
-  ["Paper", "Below 0.01%"],
+  ["Minimal", "Below 0.01%"],
 ] as const;

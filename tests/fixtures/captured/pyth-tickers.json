@@ -1,0 +1,41 @@
+{
+  "source": {
+    "provider": "CoinGecko",
+    "endpoint": "/coins/pyth-network/tickers",
+    "url": "https://pro-api.coingecko.com/api/v3/coins/pyth-network/tickers?include_exchange_logo=false&depth=false&page=1",
+    "fetchedAt": "2026-12-11T08:03:54.982Z"
+  },
+  "body": {
+    "name": "Pyth Network",
+    "tickers": [
+      {
+        "base": "PYTH",
+        "target": "USDT",
+        "market": {
+          "name": "Binance",
+          "identifier": "binance",
+          "has_trading_incentive": false
+        },
+        "converted_volume": {
+          "btc": 20.900136,
+          "eth": 675.464,
+          "usd": 967371
+        }
+      },
+      {
+        "base": "HZ1JOVNIVVGRGNIIYVEOZEVGZ58XAU3RKWX8EACQBCT3",
+        "target": "SO11111111111111111111111111111111111111112",
+        "market": {
+          "name": "Orca",
+          "identifier": "orca",
+          "has_trading_incentive": false
+        },
+        "converted_volume": {
+          "btc": 3.623196,
+          "eth": 116.998,
+          "usd": 167560
+        }
+      }
+    ]
+  }
+}

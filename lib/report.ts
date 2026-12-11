@@ -1,4 +1,5 @@
 import { validationSummary } from "./validation";
+import { depthScope, venueContext } from "./depth-context";
 import { grades } from "./metrics";
 import { findings, ranked, categoryMedians } from "./findings";
 import { date, pct, usd, pp, cgText, cgURL, gtText, gtURL } from "./format";
@@ -89,11 +90,19 @@ export function report(s: Snapshot, prior: Prior | null) {
           : ["No new entrants."],
       },
       {
-        title: "Grade changes",
+        title: "Solana DEX depth grade changes",
         lines: changes.length
           ? changes.map(
               ({ p, t }) =>
-                t.name + " moved from " + p.grade + " to " + t.grade + ".",
+                t.name +
+                " moved from " +
+                p.grade +
+                " to " +
+                t.grade +
+                "." +
+                (t.cexShare == null
+                  ? ""
+                  : " " + venueContext(t.cexShare) + "."),
             )
           : ["No grade changes among comparable mints."],
       },
@@ -146,15 +155,15 @@ export function report(s: Snapshot, prior: Prior | null) {
     s.tokens.filter((t) => t.share !== null && t.cap >= RANKING_CAP),
   );
   sections.push({
-    title: "Grade distribution",
+    title: "Solana DEX depth grade distribution",
     lines: [...grades, "Unrated"].map(
       (g) =>
         g + ": " + s.tokens.filter((t) => (t.grade ?? "Unrated") === g).length,
     ),
   });
   for (const [title, rows] of [
-    ["Most real", large.slice(0, 5)],
-    ["Most paper", [...large].reverse().slice(0, 5)],
+    ["Deepest Solana DEX depth", large.slice(0, 5)],
+    ["Shallowest Solana DEX depth", [...large].reverse().slice(0, 5)],
   ] as const) {
     sections.push({
       title: title + " among caps of " + usd(RANKING_CAP) + " or more",
@@ -168,7 +177,8 @@ export function report(s: Snapshot, prior: Prior | null) {
               usd(t.cap) +
               " sellable at 10% modeled impact (" +
               t.grade +
-              ").",
+              ")." +
+              (t.cexShare == null ? "" : " " + venueContext(t.cexShare) + "."),
           )
         : ["No rated tokens meet the market-cap threshold."],
     });
@@ -200,11 +210,12 @@ export function report(s: Snapshot, prior: Prior | null) {
     lines: [
       prior
         ? "Check whether this edition’s reserve changes persist and whether any mint crosses a grade boundary."
-        : "The next native edition provides the first comparison of pool reserves. Watch whether the largest Paper-grade caps gain measurable sell capacity.",
+        : "The next native edition provides the first comparison of pool reserves. Track changes in Solana pool reserves for the largest caps graded Minimal.",
     ],
   });
   return {
     title: "The weekly depth report",
+    scope: depthScope,
     subtitle: date(s.at) + " · " + s.tokens.length + " Solana mints",
     sections,
   };
@@ -214,6 +225,7 @@ export function reportMarkdown(s: Snapshot, prior: Prior | null) {
   return [
     "# " + r.title,
     r.subtitle,
+    r.scope,
     ...r.sections.flatMap((section) => [
       "## " + section.title,
       section.lines.map((l) => "- " + l).join("\n"),

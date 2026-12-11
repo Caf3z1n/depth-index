@@ -1,3 +1,4 @@
+import { depthScope } from "@/lib/depth-context";
 import { snapshot } from "@/lib/data";
 import { findings, ranked, stress } from "@/lib/findings";
 import { ValidationText } from "@/components/validation";
@@ -29,6 +30,7 @@ export default function Home() {
         <div>
           <h1>How real is Solana’s market cap?</h1>
           <p className="lede">
+            {depthScope}{" "}
             {lead ? (
               <>
                 <strong>
@@ -81,7 +83,7 @@ export default function Home() {
             <h3>{f.headline}</h3>
             <p>{f.explanation}</p>
             <Bars chart={f.chart} />
-            <p className="note">{f.method}</p>
+            <p className="note">{f.method} {depthScope}</p>
             <Credit />
           </article>
         ))}
@@ -90,6 +92,7 @@ export default function Home() {
         <h2>The league table</h2>
         <Arrow href="/table">All {s.tokens.length} mints</Arrow>
       </div>
+      <p className="note">{depthScope}</p>
       <League rows={ranked(s.tokens).slice(0, 6).map(row)} />
       <Credit />
     </>

@@ -1,3 +1,4 @@
+import { depthScope } from "@/lib/depth-context";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { siteOrigin } from "@/lib/site";
@@ -63,6 +64,9 @@ export default async function TokenPage({ params }: Props) {
   if (!t) notFound();
   const rated = ranked(snapshot().tokens.filter((item) => item.grade));
   const rank = rated.findIndex((item) => item.mint === t.mint) + 1;
+  const tickerSources = Object.entries(t.sources)
+    .filter(([key]) => key.startsWith("tickers"))
+    .map(([, source]) => source);
   const chain = t.chain,
     scale = chain ? Number(chain.supply) / 10 ** chain.decimals : null;
   const holds = t.holderHistory,
@@ -80,6 +84,7 @@ export default async function TokenPage({ params }: Props) {
         <div>
           <span className="eyebrow">{t.symbol} / Solana mint</span>
           <h1>{t.name}</h1>
+          <p>{depthScope}</p>
           <p className="mint">{t.mint}</p>
           <p>
             {t.tags.join(" · ")}
@@ -88,7 +93,7 @@ export default async function TokenPage({ params }: Props) {
           </p>
         </div>
         <div className="token-mark">
-          <Pill grade={t.grade} />
+          <Pill grade={t.grade} cexShare={t.cexShare} scoped />
           {rank > 0 && (
             <span>
               #{rank} of {rated.length} rated
@@ -102,7 +107,7 @@ export default async function TokenPage({ params }: Props) {
           ) : (
             <span>No usable pools for a depth grade</span>
           )}
-          <SourceNote sources={[t.sources.pools, t.sources.market]} />
+          <SourceNote sources={[t.sources.pools, t.sources.market, ...tickerSources]} />
         </div>
       </div>
       <Backing t={t} />

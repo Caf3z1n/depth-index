@@ -1,3 +1,4 @@
+import { depthScope } from "@/lib/depth-context";
 import { snapshot } from "@/lib/data";
 import { endpoints, thresholds } from "@/lib/method";
 import { Pill, Credit } from "@/components/commons";
@@ -16,7 +17,7 @@ export default function Methodology() {
         <span className="eyebrow">Research notes · {stamp(s.at)}</span>
         <h1>Methodology</h1>
         <p>
-          Depth Index asks how large a sale Solana pools could absorb at a
+          {depthScope} Depth Index asks how large a sale Solana pools could absorb at a
           specified average execution loss. A market cap prices every
           circulating token at the last price. It says little about the next
           large order.
@@ -93,6 +94,14 @@ export default function Methodology() {
       </section>
       <section>
         <h2>Trading and ownership</h2>
+        <p>
+          For Minimal and Thin grades, we compare trading venues using all pages of
+          CoinGecko’s 24h tickers. We match each market identifier to the exchange’s
+          centralized flag and divide centralized USD volume by total returned USD
+          volume. An incomplete page set, missing USD amount, unclassified positive
+          volume or zero total leaves the share unavailable. Trading volume provides
+          context and does not enter the depth calculation.
+        </p>
         <p>
           Exit days = 1% of circulating cap ÷ (10% × the average daily on-chain
           volume for the last seven completed UTC days). Zero turnover has no
@@ -207,7 +216,7 @@ export default function Methodology() {
         <Credit />
         {s.sources.some((x) => x.error) && (
           <details>
-            <summary>Universe source failures</summary>
+            <summary>Edition source failures</summary>
             {s.sources
               .filter((x) => x.error)
               .map((x, i) => (

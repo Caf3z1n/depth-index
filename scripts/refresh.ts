@@ -1,38 +1,22 @@
-import { mkdir, open, readFile, rm, unlink } from "node:fs/promises";
+import { withEditionLock } from "./edition-lock";
+import { mkdir, rm, unlink } from "node:fs/promises";
 import { collect, session } from "./collect";
 import { atomic } from "./source";
 import { UniverseUnavailable } from "./universe";
 import { compute } from "../lib/metrics";
+import { enrichTickers } from "./tickers";
 import { validate } from "./validate";
 import { validationStats } from "../lib/validation";
 import type { Snapshot } from "../lib/schema";
 
 async function refresh() {
-  await mkdir(".cache", { recursive: true });
-  const lockPath = ".cache/refresh.lock";
   try {
-    const old = JSON.parse(await readFile(lockPath, "utf8"));
-    let live = true;
-    try {
-      process.kill(old.pid, 0);
-    } catch (err) {
-      live = (err as NodeJS.ErrnoException).code !== "ESRCH";
-    }
-    if (!live) await unlink(lockPath);
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-  }
-  const lock = await open(lockPath, "wx").catch(() => {
-    throw Error("Another refresh owns .cache/refresh.lock");
-  });
-  try {
-    await lock.writeFile(JSON.stringify({ pid: process.pid }));
-    await lock.close();
     const s = await session();
     const { inputs, excluded, sources } = await collect(s);
     const tokens = inputs.map(compute);
     console.log("Validating stratified Jupiter sample…");
     await validate(s.c, tokens, s.validation);
+    sources.push(...await enrichTickers(s.c, tokens));
     const at = new Date().toISOString();
     const edition: Snapshot = {
       version: 2,
@@ -71,12 +55,9 @@ async function refresh() {
       });
     }
     throw error;
-  } finally {
-    await lock.close();
-    await unlink(lockPath);
   }
 }
-refresh().catch((e) => {
+withEditionLock(refresh).catch((e) => {
   console.error(e instanceof Error ? e.message : "Refresh failed");
   process.exitCode = 1;
 });

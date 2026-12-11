@@ -1,0 +1,12 @@
+{
+  "source": {
+    "provider": "CoinGecko",
+    "endpoint": "/exchanges/orca",
+    "url": "https://pro-api.coingecko.com/api/v3/exchanges/orca",
+    "fetchedAt": "2026-12-11T08:04:06.338Z"
+  },
+  "body": {
+    "name": "Orca",
+    "centralized": false
+  }
+}

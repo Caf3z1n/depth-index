@@ -153,8 +153,8 @@ describe("metrics and captured provider formats", () => {
   });
   it.each([
     [null, null],
-    [0, "Paper"],
-    [0.00009999, "Paper"],
+    [0, "Minimal"],
+    [0.00009999, "Minimal"],
     [0.0001, "Thin"],
     [0.001, "Solid"],
     [0.01, "Deep"],
@@ -197,6 +197,36 @@ describe("publication from a synthetic edition", () => {
     expect(findings(edition(tokens.slice(1)))[0].headline).toContain("0 of 1");
     expect(findings(edition([]))).toEqual([]);
     expect(ranked(tokens).map((t) => t.name)).toEqual(["A", "B", "C"]);
+  });
+  it("names the largest Minimal cap and uses measured venue context in finding five", () => {
+    const minimal = {
+      ...tokens[1],
+      name: "Pyth Network",
+      cap: 100,
+      cexShare: 0.9748,
+      volumeShare: 0.028,
+    };
+    const headline = (t: Token) =>
+      findings(
+        edition(
+          [tokens[1], t].map((r, i) => ({ ...r, cap: i === 0 ? 1 : r.cap })),
+        ),
+      ).find((f) => f.id === "minimal")?.headline;
+    const title =
+      "Pyth Network has the largest market cap among tokens whose Solana DEX depth grades Minimal.";
+    expect(headline(minimal)).toBe(
+      title +
+        " 97.5% of its reported ticker volume trades on centralized exchanges.",
+    );
+    expect(headline({ ...minimal, cexShare: null })).toBe(
+      title + " Solana DEXes account for 2.8% of its reported volume.",
+    );
+    expect(headline({ ...minimal, cexShare: 0 })).toContain(
+      " 0% of its reported ticker volume",
+    );
+    expect(headline({ ...minimal, cexShare: null, volumeShare: null })).toBe(
+      title,
+    );
   });
   it("renders first-edition evidence and exact attribution in Markdown", () => {
     const md = reportMarkdown(s, null);
@@ -273,9 +303,11 @@ describe("publication from a synthetic edition", () => {
       cap: i === 0 ? 50e6 : i === 1 ? 49e6 : 60e6,
     }));
     const current = edition(rows);
-    for (const section of report(current, null).sections.filter((v) =>
-      v.title.startsWith("Most "),
-    )) {
+    const rankings = report(current, null).sections.filter((v) =>
+      /^(Deepest|Shallowest) Solana DEX depth/.test(v.title),
+    );
+    expect(rankings).toHaveLength(2);
+    for (const section of rankings) {
       expect(section.lines).toHaveLength(1);
       expect(section.lines[0]).toMatch(/^A ·/);
     }
